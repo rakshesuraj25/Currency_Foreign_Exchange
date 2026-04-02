@@ -1,0 +1,146 @@
+.login-container {
+  height: 100vh;
+  background: radial-gradient(circle at center, #0d0d0d, #000);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: white;
+  font-family: 'Poppins', sans-serif;
+}
+
+.login-card {
+  width: 450px;
+  background: #111;
+  padding: 30px;
+  border-radius: 15px;
+  box-shadow: 0 0 30px rgba(0,0,0,0.6);
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  margin-bottom: 20px;
+
+  .logo-icon {
+    color: #fcd535;
+    font-size: 20px;
+    margin-right: 8px;
+  }
+
+  .logo-text {
+    color: #fcd535;
+    font-weight: bold;
+    font-size: 18px;
+  }
+}
+
+h2 {
+  margin-bottom: 20px;
+}
+
+label {
+  font-size: 12px;
+  color: #aaa;
+}
+
+input {
+  width: 100%;
+  padding: 12px;
+  margin-top: 5px;
+  margin-bottom: 15px;
+  background: #1c1c1c;
+  border: 1px solid #333;
+  border-radius: 8px;
+  color: white;
+}
+
+.terms {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 13px;
+  color: #aaa;
+  margin-bottom: 20px;
+
+  p {
+    margin: 0;
+    line-height: 1.5;
+  }
+
+  a {
+    color: #fcd535;
+    text-decoration: none;
+    font-weight: 500;
+  }
+
+  a:hover {
+    text-decoration: underline;
+  }
+}
+
+/* CUSTOM CHECKBOX */
+.checkbox-container {
+  position: relative;
+  display: inline-block;
+  cursor: pointer;
+
+  input {
+    opacity: 0;
+    position: absolute;
+  }
+
+  .checkmark {
+    width: 18px;
+    height: 18px;
+    border: 2px solid #444;
+    border-radius: 4px;
+    display: inline-block;
+    background: #1c1c1c;
+    transition: 0.2s;
+  }
+
+  input:checked + .checkmark {
+    background-color: #fcd535;
+    border-color: #fcd535;
+  }
+
+  input:checked + .checkmark::after {
+    content: "✔";
+    color: black;
+    font-size: 12px;
+    position: absolute;
+    top: 1px;
+    left: 3px;
+  }
+}
+
+button {
+  width: 100%;
+  padding: 12px;
+  background: #fcd535;
+  border: none;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.divider {
+  text-align: center;
+  margin: 20px 0;
+  font-size: 12px;
+  color: #aaa;
+}
+
+.social {
+  display: flex;
+  justify-content: space-between;
+
+  .icon {
+    width: 100px;
+    padding: 10px;
+    background: #1c1c1c;
+    text-align: center;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+}
