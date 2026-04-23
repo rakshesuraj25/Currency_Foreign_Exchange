@@ -1,5 +1,6 @@
 package com.forex.exchange.controller;
 
+import java.util.Map;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -37,5 +38,11 @@ public class CurrencyExchangeController {
         value.setEnvironment(port);
 
         return value;
+    }
+
+    @GetMapping("/rates/{base}")
+    public ResponseEntity<Map<String, Double>> getRates(@PathVariable String base) {
+        Map<String, Double> rates = exchangeService.getLatestRates(base);
+        return ResponseEntity.ok(rates);
     }
 }
