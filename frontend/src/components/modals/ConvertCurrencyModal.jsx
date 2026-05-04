@@ -11,9 +11,37 @@ export default function ConvertCurrencyModal({ onClose, currentCurrency = 'USD' 
   const [toCurrency, setToCurrency] = useState(currentCurrency === 'EUR' ? 'USD' : 'EUR');
   const [amount, setAmount] = useState('');
   const [loading, setLoading] = useState(false);
+  const [liveRateData, setLiveRateData] = useState(null);
+  const [rateLoading, setRateLoading] = useState(false);
+  const [rateError, setRateError] = useState(false);
 
-  const exchangeRate = (rates && rates[toCurrency] && rates[fromCurrency]) ? (rates[toCurrency] / rates[fromCurrency]) : 0;
-  const preview = amount && exchangeRate ? (parseFloat(amount) * exchangeRate).toFixed(2) : null;
+  useEffect(() => {
+    let intervalId;
+    const fetchRate = async () => {
+      setRateLoading(true);
+      setRateError(false);
+      try {
+        const response = await fetch(`/api/rates?base=${fromCurrency}&target=${toCurrency}`);
+        if (!response.ok) throw new Error('Network response was not ok');
+        const data = await response.json();
+        setLiveRateData(data);
+      } catch (error) {
+        console.error("Failed to fetch live rate:", error);
+        setRateError(true);
+      } finally {
+        setRateLoading(false);
+      }
+    };
+
+    fetchRate();
+    intervalId = setInterval(fetchRate, 60000); // 60s auto-refresh
+
+    return () => clearInterval(intervalId);
+  }, [fromCurrency, toCurrency]);
+
+  const fallbackRate = (rates && rates[toCurrency] && rates[fromCurrency]) ? (rates[toCurrency] / rates[fromCurrency]) : 0;
+  const currentRate = liveRateData ? liveRateData.rate : fallbackRate;
+  const preview = amount && currentRate ? (parseFloat(amount) * currentRate).toFixed(2) : null;
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -46,7 +74,7 @@ export default function ConvertCurrencyModal({ onClose, currentCurrency = 'USD' 
   return (
     <div className="modal-overlay">
       <motion.div 
-        className="modal-content !max-w-md"
+        className="modal-content !max-w-md max-md:mt-auto max-md:rounded-b-none max-md:w-full"
         initial={{ opacity: 0, scale: 0.9 }}
         animate={{ opacity: 1, scale: 1 }}
         exit={{ opacity: 0, scale: 0.9 }}
@@ -95,17 +123,36 @@ export default function ConvertCurrencyModal({ onClose, currentCurrency = 'USD' 
           {/* New Hero Rate Display */}
           <div className="bg-brand/5 border border-brand/20 rounded-2xl p-6 relative overflow-hidden group">
             <div className="absolute top-0 right-0 p-3">
-              <div className="flex items-center gap-1.5 bg-brand/20 px-2 py-1 rounded text-[8px] font-black text-brand uppercase tracking-widest">
-                <div className="w-1.5 h-1.5 bg-brand rounded-full animate-pulse" />
-                Live Market
-              </div>
+              {rateLoading ? (
+                 <div className="flex items-center gap-1.5 bg-brand/10 px-2 py-1 rounded text-[8px] font-black text-brand uppercase tracking-widest">
+                   <div className="w-3 h-3 border-2 border-brand border-t-transparent rounded-full animate-spin" />
+                   Fetching...
+                 </div>
+              ) : rateError ? (
+                 <div className="flex items-center gap-1.5 bg-amber-500/20 px-2 py-1 rounded text-[8px] font-black text-amber-500 uppercase tracking-widest" title="Rate unavailable - using cached">
+                   <div className="w-1.5 h-1.5 bg-amber-500 rounded-full" />
+                   Cached Rate
+                 </div>
+              ) : (
+                 <div className="flex items-center gap-1.5 bg-success/20 px-2 py-1 rounded text-[8px] font-black text-success uppercase tracking-widest">
+                   <div className="w-1.5 h-1.5 bg-success rounded-full animate-pulse" />
+                   Live Market
+                 </div>
+              )}
             </div>
             <p className="text-[10px] text-secondary font-bold uppercase tracking-widest mb-2">Market Exchange Rate</p>
-            <div className="flex items-baseline gap-3">
-               <span className="text-4xl font-black text-primary tracking-tighter">
-                {exchangeRate > 0 ? exchangeRate.toFixed(4) : '---'}
-               </span>
-               <span className="text-sm font-bold text-secondary">{toCurrency} per 1 {fromCurrency}</span>
+            <div className="flex flex-col gap-1">
+              <div className="flex items-baseline gap-3">
+                 <span className="text-4xl font-black text-primary tracking-tighter">
+                  {currentRate > 0 ? currentRate.toFixed(6) : '---'}
+                 </span>
+                 <span className="text-sm font-bold text-secondary">{toCurrency} per 1 {fromCurrency}</span>
+              </div>
+              {currentRate > 0 && (
+                <p className="text-xs text-secondary/60 font-medium tracking-wide">
+                  Inverse: 1 {toCurrency} = {(1/currentRate).toFixed(6)} {fromCurrency}
+                </p>
+              )}
             </div>
           </div>
 

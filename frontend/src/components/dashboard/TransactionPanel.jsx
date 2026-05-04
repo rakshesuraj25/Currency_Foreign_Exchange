@@ -7,6 +7,11 @@ export default function TransactionPanel({ transactions = [] }) {
   const [activeTab, setActiveTab] = useState('ALL');
   const [currencyFilter, setCurrencyFilter] = useState('ALL');
   const [expandedRow, setExpandedRow] = useState(null);
+  
+  const [fromDate, setFromDate] = useState('');
+  const [toDate, setToDate] = useState('');
+  const [minAmount, setMinAmount] = useState('');
+  const [maxAmount, setMaxAmount] = useState('');
 
   const toggleRow = (idx) => {
     setExpandedRow(prev => prev === idx ? null : idx);
@@ -45,8 +50,33 @@ export default function TransactionPanel({ transactions = [] }) {
     if (activeTab === 'CREDIT') matchesTab = isCredit(tx.type);
     if (activeTab === 'DEBIT') matchesTab = isDebit(tx.type) && !isConvert(tx.type);
     if (activeTab === 'CONVERT') matchesTab = isConvert(tx.type);
-    
     if (!matchesTab) return false;
+
+    // Amount Range Layer
+    const amountVal = parseFloat(tx.amount) || 0;
+    if (minAmount !== '' && amountVal < parseFloat(minAmount)) return false;
+    if (maxAmount !== '' && amountVal > parseFloat(maxAmount)) return false;
+
+    // Date Range Layer
+    if (tx.createdAt) {
+      let txDate;
+      if (Array.isArray(tx.createdAt)) {
+        const [y, m, d] = tx.createdAt;
+        txDate = new Date(y, m - 1, d);
+      } else {
+        txDate = new Date(tx.createdAt);
+      }
+
+      if (fromDate !== '') {
+        const fDate = new Date(fromDate);
+        if (txDate < fDate) return false;
+      }
+      if (toDate !== '') {
+        const tDate = new Date(toDate);
+        tDate.setHours(23, 59, 59, 999);
+        if (txDate > tDate) return false;
+      }
+    }
 
     // Text Engine Layer
     if (!searchTerm) return true;
@@ -145,18 +175,34 @@ export default function TransactionPanel({ transactions = [] }) {
               aria-label="Search transactions"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-11 pr-5 py-2.5 bg-dark border border-border rounded-xl text-sm w-full sm:w-64 focus:border-brand transition-colors outline-none shadow-inner text-primary"
+              className="pl-11 pr-5 py-2 bg-dark border border-border rounded-xl text-sm w-full sm:w-48 focus:border-brand transition-colors outline-none shadow-inner text-primary"
             />
           </div>
 
           <button 
             onClick={handleExport}
             aria-label="Export transactions to CSV"
-            className="hidden xl:flex items-center gap-2 px-5 py-2.5 bg-dark border border-border rounded-xl text-sm font-bold text-secondary hover:text-brand transition-colors whitespace-nowrap"
+            className="hidden xl:flex items-center gap-2 px-5 py-2 bg-dark border border-border rounded-xl text-sm font-bold text-secondary hover:text-brand transition-colors whitespace-nowrap"
           >
              Export <ArrowUpRight size={16} />
           </button>
         </div>
+      </div>
+      
+      {/* Secondary Filter Row */}
+      <div className="px-6 md:px-8 py-3 bg-dark/40 border-b border-border flex flex-wrap gap-4 items-center">
+         <div className="flex items-center gap-2">
+            <label className="text-xs font-bold text-secondary tracking-widest uppercase">Date Range:</label>
+            <input type="date" value={fromDate} onChange={e => setFromDate(e.target.value)} className="bg-dark border border-border rounded-lg px-2 py-1 text-xs text-primary outline-none focus:border-brand" />
+            <span className="text-secondary">-</span>
+            <input type="date" value={toDate} onChange={e => setToDate(e.target.value)} className="bg-dark border border-border rounded-lg px-2 py-1 text-xs text-primary outline-none focus:border-brand" />
+         </div>
+         <div className="flex items-center gap-2">
+            <label className="text-xs font-bold text-secondary tracking-widest uppercase">Amount:</label>
+            <input type="number" placeholder="Min" value={minAmount} onChange={e => setMinAmount(e.target.value)} className="bg-dark border border-border rounded-lg px-2 py-1 text-xs w-24 text-primary outline-none focus:border-brand placeholder:text-secondary/50" />
+            <span className="text-secondary">-</span>
+            <input type="number" placeholder="Max" value={maxAmount} onChange={e => setMaxAmount(e.target.value)} className="bg-dark border border-border rounded-lg px-2 py-1 text-xs w-24 text-primary outline-none focus:border-brand placeholder:text-secondary/50" />
+         </div>
       </div>
 
       <div className="relative bg-card">

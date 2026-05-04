@@ -38,6 +38,10 @@ export default function SmartInsights({ transactions }) {
         </div>
         
         <div className="mt-4 relative z-10">
+          <div className="mb-4">
+             <p className="text-xs text-secondary font-medium">Due: Dec 31, 2025</p>
+             <p className="text-sm text-primary font-bold mt-1">Vacation Fund: Saving for a trip to Japan.</p>
+          </div>
           <div className="flex justify-between text-sm mb-3">
             <span className="text-secondary font-medium">Save ₹50,000</span>
             <span className="text-primary font-bold text-lg">64%</span>

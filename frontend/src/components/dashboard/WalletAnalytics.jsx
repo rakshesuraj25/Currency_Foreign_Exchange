@@ -28,9 +28,15 @@ export default function WalletAnalytics({ balance, currency }) {
          <div className="h-44 w-full flex flex-col">
             <span className="text-xs font-bold text-secondary tracking-widest uppercase mb-4">Transfer Volume (Q1)</span>
             <ResponsiveContainer width="100%" height="100%">
-               <BarChart data={barData}>
+               <BarChart data={barData} margin={{ top: 0, right: 0, left: -20, bottom: 0 }}>
                   <XAxis dataKey="name" fontSize={10} tickLine={false} axisLine={false} stroke="#8b949e" />
-                  <RechartsTooltip cursor={{fill: '#2b3139'}} contentStyle={{ background: '#181a20', border: '1px solid #2b3139', borderRadius: '12px' }} />
+                  <YAxis fontSize={10} tickLine={false} axisLine={false} stroke="#8b949e" tickFormatter={(value) => `₹${value}`} />
+                  <RechartsTooltip 
+                      cursor={{fill: '#2b3139'}} 
+                      contentStyle={{ background: '#181a20', border: '1px solid #2b3139', borderRadius: '12px' }} 
+                      formatter={(value) => [`₹${value.toLocaleString()}`, 'Volume']}
+                      labelStyle={{ color: '#8b949e', marginBottom: '4px' }}
+                  />
                   <Bar dataKey="volume" fill="#3b82f6" radius={[4, 4, 0, 0]} />
                </BarChart>
             </ResponsiveContainer>

@@ -173,3 +173,14 @@ input:focus, select:focus {
   background: var(--bg-card);
   border-bottom: 1px solid var(--border-color);
 }
+
+@keyframes shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes marquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}

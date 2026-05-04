@@ -18,7 +18,7 @@ export default function MainLayout() {
   return (
     <div className="min-h-screen bg-dark text-primary flex">
       {/* Desktop Sidebar */}
-      <div className="hidden lg:block w-64 flex-shrink-0">
+      <div className="hidden lg:block w-[240px] flex-shrink-0">
         <Sidebar />
       </div>
 
@@ -46,7 +46,7 @@ export default function MainLayout() {
         )}
       </AnimatePresence>
 
-      <div className="flex-1 flex flex-col w-full min-h-screen lg:w-[calc(100%-16rem)] lg:ml-64">
+      <div className="flex-1 flex flex-col w-full min-h-screen lg:w-[calc(100%-240px)] lg:ml-[240px]">
         <Header onMenuClick={() => setIsSidebarOpen(true)} />
         <main className="flex-1 overflow-x-hidden bg-dark p-6 lg:p-10 pb-24 relative">
           <AnimatePresence mode="wait">

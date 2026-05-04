@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { NavLink } from 'react-router-dom';
 import { 
   LayoutDashboard, 
@@ -6,10 +6,23 @@ import {
   History, 
   Settings, 
   Zap,
-  X
+  X,
+  ChevronDown
 } from 'lucide-react';
 
 export default function Sidebar({ onClose, isMobile }) {
+  const [isProCollapsed, setIsProCollapsed] = useState(() => {
+    const saved = localStorage.getItem('isProCollapsed');
+    return saved ? JSON.parse(saved) : false;
+  });
+
+  const toggleProBanner = () => {
+    setIsProCollapsed(prev => {
+      const next = !prev;
+      localStorage.setItem('isProCollapsed', JSON.stringify(next));
+      return next;
+    });
+  };
   const menuItems = [
     { path: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { path: '/wallets', label: 'My Wallets', icon: Wallet },
@@ -23,7 +36,7 @@ export default function Sidebar({ onClose, isMobile }) {
 
   const sidebarClasses = isMobile 
     ? "h-full bg-card border-r border-border flex flex-col z-50 w-full shadow-2xl"
-    : "h-full bg-card border-r border-border flex flex-col z-50 w-64 fixed left-0 top-0";
+    : "h-full bg-card border-r border-border flex flex-col z-50 w-[240px] fixed left-0 top-0";
 
   return (
     <div className={sidebarClasses}>
@@ -66,14 +79,30 @@ export default function Sidebar({ onClose, isMobile }) {
       </nav>
 
       <div className="p-6 mt-auto">
-        <div className="bg-dark/50 rounded-2xl p-5 border border-border/50 relative overflow-hidden group">
-          <div className="relative z-10 text-center">
-            <p className="text-[10px] uppercase font-black text-brand tracking-widest mb-1">PRO PLAN</p>
-            <p className="text-xs font-bold text-primary mb-3 leading-tight">Unlock Unlimited Global Rails</p>
-            <button aria-label="Upgrade to Pro Plan" className="w-full py-2 bg-brand/10 hover:bg-brand text-brand hover:text-dark text-[10px] font-black uppercase tracking-widest rounded-lg border border-brand/20 transition-all">
-              Upgrade Now
-            </button>
-          </div>
+        <div className={`bg-dark/50 rounded-2xl border border-border/50 relative overflow-hidden group transition-all duration-300 ${isProCollapsed ? 'p-3 flex justify-center items-center cursor-pointer hover:bg-dark/80' : 'p-5'}`}
+             onClick={isProCollapsed ? toggleProBanner : undefined}>
+          
+          <button 
+            onClick={(e) => { e.stopPropagation(); toggleProBanner(); }}
+            className={`absolute top-2 right-2 p-1 text-secondary hover:text-primary transition-colors z-20 ${isProCollapsed ? 'hidden' : ''}`}
+            aria-label="Collapse Pro Banner"
+          >
+            <ChevronDown size={16} />
+          </button>
+
+          {isProCollapsed ? (
+            <div className="text-brand p-2 bg-brand/10 rounded-xl" title="Expand Pro Plan">
+              <Zap size={20} fill="currentColor" />
+            </div>
+          ) : (
+            <div className="relative z-10 text-center">
+              <p className="text-[10px] uppercase font-black text-brand tracking-widest mb-1">PRO PLAN</p>
+              <p className="text-xs font-bold text-primary mb-3 leading-tight">Unlock Unlimited Global Rails</p>
+              <button aria-label="Upgrade to Pro Plan" className="w-full py-2 bg-brand/10 hover:bg-brand text-brand hover:text-dark text-[10px] font-black uppercase tracking-widest rounded-lg border border-brand/20 transition-all">
+                Upgrade Now
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </div>
