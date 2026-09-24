@@ -4,6 +4,7 @@ import { Toaster } from 'react-hot-toast';
 import { AuthProvider, AuthContext } from './context/AuthContext';
 import { WalletProvider } from './context/WalletContext';
 import Login from './pages/Login';
+import Register from './pages/Register';
 import SkeletonLoader from './components/layout/SkeletonLoader';
 
 const MainLayout = lazy(() => import('./components/layout/MainLayout'));
@@ -37,6 +38,7 @@ const AppRoutes = () => {
       <Suspense fallback={<div className="p-10"><SkeletonLoader /></div>}>
         <Routes>
           <Route path="/login" element={user ? <Navigate to="/dashboard" replace /> : <Login />} />
+          <Route path="/register" element={user ? <Navigate to="/dashboard" replace /> : <Register />} />
           
           <Route element={<ProtectedRoute><MainLayout /></ProtectedRoute>}>
             <Route path="/dashboard" element={<Dashboard />} />

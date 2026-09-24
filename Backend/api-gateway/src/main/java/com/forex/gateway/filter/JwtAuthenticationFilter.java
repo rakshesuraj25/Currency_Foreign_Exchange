@@ -25,8 +25,9 @@ public class JwtAuthenticationFilter implements GlobalFilter {
 	        "/currency-exchange/",
 	        "/currency-conversion/",
 	        "/fallback",        
-            "/auth/login" 
-	    
+            "/auth/login",
+            "/auth/register",
+            "/auth/validate"
 	};
 	
 	private boolean isWhiteListed(String path) {

@@ -8,7 +8,7 @@ import org.springframework.stereotype.Service;
 
 import com.wallet.service.event.WalletEvent;
 
-@Service
+//@Service
 public class KafkaProducerService {
 
     @Autowired
@@ -21,6 +21,6 @@ public class KafkaProducerService {
         event.setUsername(user);
         event.setAmount(amount);
 
-        kafkaTemplate.send("wallet-transactions", event);
+        // kafkaTemplate.send("wallet-transactions", event);
     }
 }

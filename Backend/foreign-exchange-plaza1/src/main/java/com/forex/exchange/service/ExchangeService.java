@@ -40,7 +40,7 @@ public class ExchangeService {
         try {
             ExchangeRateResponse response = restTemplate.getForObject(url, ExchangeRateResponse.class);
             if (response != null && "success".equals(response.getResult())) {
-                return response.getConversion_rates();
+                return response.getConversionRates();
             }
         } catch (Exception e) {
             logger.error("Failed to fetch real-time rates for {}: {}", base, e.getMessage());

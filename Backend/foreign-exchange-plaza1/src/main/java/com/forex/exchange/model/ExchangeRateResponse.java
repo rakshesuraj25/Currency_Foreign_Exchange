@@ -1,6 +1,7 @@
 package com.forex.exchange.model;
 
 import java.util.Map;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -10,7 +11,13 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class ExchangeRateResponse {
     private String result;
-    private String base_code;
-    private Map<String, Double> conversion_rates;
-    private Long time_last_update_unix;
+
+    @JsonProperty("base_code")
+    private String baseCode;
+
+    @JsonProperty("conversion_rates")
+    private Map<String, Double> conversionRates;
+
+    @JsonProperty("time_last_update_unix")
+    private Long timeLastUpdateUnix;
 }

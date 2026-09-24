@@ -26,8 +26,8 @@ public class WalletService {
     @Autowired
     private TransactionRepository transactionRepo;
 
-    @Autowired
-    private KafkaProducerService kafkaProducer;
+    //@Autowired
+    //private KafkaProducerService kafkaProducer;
 
     public Wallet getOrCreateWallet(String user) {
         return walletRepo.findByUsername(user).orElseGet(() -> {
@@ -57,7 +57,7 @@ public class WalletService {
         transactionRepo.save(tx);
 
         // 🔥 KAFKA EVENT
-        kafkaProducer.sendEvent("ADD", user, amount);
+        //kafkaProducer.sendEvent("ADD", user, amount);
 
         return savedWallet;
     }
@@ -93,7 +93,7 @@ public class WalletService {
         transactionRepo.save(tx);
 
         // 🔥 KAFKA EVENT
-        kafkaProducer.sendEvent("CONVERT", user, amount);
+        //kafkaProducer.sendEvent("CONVERT", user, amount);
 
         return wallet;
     }
@@ -132,7 +132,7 @@ public class WalletService {
         transactionRepo.save(creditTx);
 
         // 🔥 KAFKA EVENT
-        kafkaProducer.sendEvent("TRANSFER", fromUser, amount);
+        //kafkaProducer.sendEvent("TRANSFER", fromUser, amount);
 
         return sender;
     }
